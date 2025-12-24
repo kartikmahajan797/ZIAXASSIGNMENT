@@ -1,14 +1,11 @@
 /**
  * MOCK DATA GENERATOR & DATA MODEL
  * 
- * This file acts as our "Database" and "Backend Service".
- * It generates consistent mock data for the last 90 days and provides
- * helper functions to query aggregated metrics for the dashboard.
  */
 
 // --- 1. DATA GENERATION CONFIG ---
-const DAYS_TO_GENERATE = 95; // Generate a bit more to ensure coverage
-const TODAY = new Date(); // Use actual current date as reference
+const DAYS_TO_GENERATE = 95; 
+const TODAY = new Date(); 
 
 const REGIONS = ['Maharashtra', 'Delhi', 'Karnataka', 'Tamil Nadu', 'Telangana', 'Gujarat', 'West Bengal'];
 const CATEGORIES = ['Electronics', 'Fashion', 'Home & Garden', 'Sports', 'Toys'];
@@ -23,11 +20,10 @@ const subtractDays = (date, days) => {
 };
 
 // --- 2. GENERATE RAW DATA ---
-// We simulate a database of Orders and Daily Traffic Stats
 
 const generateRawData = () => {
   const orders = [];
-  const dailyStats = []; // For visitor counts
+  const dailyStats = [];
 
   for (let i = 0; i < DAYS_TO_GENERATE; i++) {
     const date = subtractDays(TODAY, i);
@@ -76,18 +72,15 @@ const generateRawData = () => {
     }
   }
 
-  // Sort by date ascending for easier charting later
   orders.sort((a, b) => new Date(a.date) - new Date(b.date));
   dailyStats.sort((a, b) => new Date(a.date) - new Date(b.date));
 
   return { orders, dailyStats };
 };
 
-// Initialize the "Database"
 const DB = generateRawData();
 
 
-// --- 3. DATA ACCESS LAYER (API SIMULATION) ---
 
 /**
  * Main function to get all dashboard metrics with filters
@@ -107,13 +100,9 @@ export const getDashboardData = ({ days, region, category }) => {
     filteredOrders = filteredOrders.filter(o => o.category === category);
   }
 
-  // Filter Stats (Note: We usually can't filter visitors by region/category easily 
-  // without more complex data, so we'll approximate or leave visitors as top-level 
-  // if no filters applied, or scale them down)
+
   const rawVisitors = DB.dailyStats.filter(item => item.date >= cutoffStr);
 
-  // Calculate a scaling factor for visitors based on how much of the "order volume" we retained
-  // This is a heuristics trick for mock data visualization
   const TOTAL_DB_ORDERS = DB.orders.filter(item => item.date >= cutoffStr).length;
   const FILTERED_ORDER_COUNT = filteredOrders.length;
   const scaleFactor = TOTAL_DB_ORDERS > 0 ? (FILTERED_ORDER_COUNT / TOTAL_DB_ORDERS) : 1;
@@ -148,7 +137,6 @@ export const getDashboardData = ({ days, region, category }) => {
   const returningCustomerRate = totalOrders > 0 ? (returningOrders / totalOrders) * 100 : 0;
 
 
-  // --- CHART DATA PREPARATION ---
 
   // A. Daily Trend (Revenue & Orders)
   const chartMap = new Map();
@@ -186,7 +174,6 @@ export const getDashboardData = ({ days, region, category }) => {
   })).sort((a, b) => b.value - a.value);
 
 
-  // --- DATA QUALITY CHECK ---
   // Simple validation run on the filtered set
   const dqReport = {
     valid: true,
